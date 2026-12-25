@@ -1551,6 +1551,66 @@
       "rasterCount": 1,
       "matteBackground": "#efeee9",
       "verification": "Straight-alpha derivative at original dimensions. Every pixel composited on #efeee9 exactly matches the original darken blend; maximum RGB error 0. Original source retained."
+    },
+    {
+      "source": "assets/images/everpaw-research/emily-portrait.png",
+      "optimized": "assets/optimized/emily-portrait.cfda95bd31dd.webp",
+      "beforeBytes": 2325986,
+      "afterBytes": 1012030,
+      "width": 2596,
+      "height": 2964,
+      "rasterCount": 1,
+      "verification": "Identical original dimensions and every decoded RGBA pixel; color profile preserved."
+    },
+    {
+      "source": "assets/images/fridgekey-development/final-product-rear.ba83c269b9fb.png",
+      "optimized": "assets/optimized/final-product-rear.ba83c269b9fb.19c5f1239236.webp",
+      "beforeBytes": 858071,
+      "afterBytes": 260292,
+      "width": 3000,
+      "height": 2400,
+      "rasterCount": 1,
+      "verification": "Identical original dimensions and every decoded RGBA pixel; color profile preserved."
+    },
+    {
+      "source": "assets/images/everpaw-research/riley-portrait.png",
+      "optimized": "assets/optimized/riley-portrait.6f6f6cb71876.webp",
+      "beforeBytes": 746516,
+      "afterBytes": 370052,
+      "width": 652,
+      "height": 836,
+      "rasterCount": 1,
+      "verification": "Identical original dimensions and every decoded RGBA pixel; color profile preserved."
+    },
+    {
+      "source": "assets/images/everpaw-research/pet-market-companions.723a7275d621.png",
+      "optimized": "assets/optimized/pet-market-companions.723a7275d621.f31cd828d6cd.webp",
+      "beforeBytes": 191604,
+      "afterBytes": 95280,
+      "width": 656,
+      "height": 386,
+      "rasterCount": 1,
+      "verification": "Identical original dimensions and every decoded RGBA pixel; color profile preserved."
+    },
+    {
+      "source": "assets/images/naborfood-package/flavor-collection.svg",
+      "optimized": "assets/optimized/flavor-collection.148632aa20a9.svg",
+      "beforeBytes": 17975411,
+      "afterBytes": 10878936,
+      "width": 12000,
+      "height": 4500,
+      "rasterCount": 1,
+      "verification": "Identical original dimensions and every decoded RGBA pixel; color profile preserved."
+    },
+    {
+      "source": "assets/carton.webp",
+      "optimized": "assets/optimized/carton.41fc3ca61cb8.webp",
+      "beforeBytes": 1055222,
+      "afterBytes": 1025396,
+      "width": 1448,
+      "height": 1086,
+      "rasterCount": 1,
+      "verification": "Identical original dimensions and every decoded RGBA pixel."
     }
   ],
   "fonts": [
@@ -1588,6 +1648,69 @@
       "beforeBytes": 146844,
       "afterBytes": 36320,
       "verification": "Matching character map, glyph order, outlines, metrics and shaping tables."
+    },
+    {
+      "source": "assets/fonts/case/Geist-100-900.woff2",
+      "optimized": "assets/optimized/Geist-100-900.9b6f5ff45b27.woff2",
+      "beforeBytes": 29288,
+      "afterBytes": 29288,
+      "verification": "Byte-identical WOFF2 font; content-hashed filename enables immutable caching."
+    },
+    {
+      "source": "assets/fonts/case/GemunuLibre-200-800.woff2",
+      "optimized": "assets/optimized/GemunuLibre-200-800.f05b9e60a369.woff2",
+      "beforeBytes": 16592,
+      "afterBytes": 16592,
+      "verification": "Byte-identical WOFF2 font; content-hashed filename enables immutable caching."
+    },
+    {
+      "source": "assets/fonts/case/Inter-100-900.woff2",
+      "optimized": "assets/optimized/Inter-100-900.c940764593d0.woff2",
+      "beforeBytes": 48432,
+      "afterBytes": 48432,
+      "verification": "Byte-identical WOFF2 font; content-hashed filename enables immutable caching."
+    },
+    {
+      "source": "assets/fonts/case/Kodchasan-400.woff2",
+      "optimized": "assets/optimized/Kodchasan-400.26f28972fa6f.woff2",
+      "beforeBytes": 15064,
+      "afterBytes": 15064,
+      "verification": "Byte-identical WOFF2 font; content-hashed filename enables immutable caching."
+    },
+    {
+      "source": "assets/fonts/case/Kodchasan-700.woff2",
+      "optimized": "assets/optimized/Kodchasan-700.8848face9f21.woff2",
+      "beforeBytes": 14148,
+      "afterBytes": 14148,
+      "verification": "Byte-identical WOFF2 font; content-hashed filename enables immutable caching."
+    },
+    {
+      "source": "assets/fonts/case/Poppins-400.woff2",
+      "optimized": "assets/optimized/Poppins-400.3dc5d0c52428.woff2",
+      "beforeBytes": 7900,
+      "afterBytes": 7900,
+      "verification": "Byte-identical WOFF2 font; content-hashed filename enables immutable caching."
+    },
+    {
+      "source": "assets/fonts/case/Poppins-500.woff2",
+      "optimized": "assets/optimized/Poppins-500.289e0afc8be7.woff2",
+      "beforeBytes": 7740,
+      "afterBytes": 7740,
+      "verification": "Byte-identical WOFF2 font; content-hashed filename enables immutable caching."
+    },
+    {
+      "source": "assets/fonts/case/Poppins-600.woff2",
+      "optimized": "assets/optimized/Poppins-600.872e86291859.woff2",
+      "beforeBytes": 7992,
+      "afterBytes": 7992,
+      "verification": "Byte-identical WOFF2 font; content-hashed filename enables immutable caching."
+    },
+    {
+      "source": "assets/fonts/case/Poppins-700.woff2",
+      "optimized": "assets/optimized/Poppins-700.197a3cbd7290.woff2",
+      "beforeBytes": 7848,
+      "afterBytes": 7848,
+      "verification": "Byte-identical WOFF2 font; content-hashed filename enables immutable caching."
     }
   ],
   "teachers": [

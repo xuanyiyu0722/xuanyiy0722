@@ -11,6 +11,7 @@
   let pendingStop = null;
   let snapTimer;
   let touching = false;
+  let dragFrame = 0, pointerY = 0;
   let geometry;
   let announced = -1;
   let thumbOffset = -1;
@@ -98,17 +99,29 @@
     scrollTo(stops[0] + progress * (stops.at(-1) - stops[0]), true);
     queue();
   };
+  const paintDrag = () => {
+    dragFrame = 0;
+    if (dragging) drag({clientY:pointerY});
+  };
   track.addEventListener('pointerdown', event => {
     if (event.button !== 0) return;
     event.preventDefault();
     track.focus({ preventScroll:true });
     track.setPointerCapture(event.pointerId);
     dragging = true;
+    pointerY = event.clientY;
     drag(event);
   });
-  track.addEventListener('pointermove', event => { if (dragging) drag(event); });
-  const finishDrag = () => {
+  track.addEventListener('pointermove', event => {
     if (!dragging) return;
+    pointerY = event.clientY;
+    if (!dragFrame) dragFrame = requestAnimationFrame(paintDrag);
+  });
+  const finishDrag = event => {
+    if (!dragging) return;
+    if (event.type === 'pointerup' && Number.isFinite(event.clientY)) pointerY = event.clientY;
+    cancelAnimationFrame(dragFrame);
+    paintDrag();
     dragging = false;
     snap(false);
   };
@@ -151,7 +164,9 @@
   window.addEventListener('pagehide', () => {
     clearTimeout(snapTimer);
     if (frame) cancelAnimationFrame(frame);
+    cancelAnimationFrame(dragFrame);
     frame = 0;
+    dragFrame = 0;
     pendingStop = null;
     dragging = false;
     touching = false;

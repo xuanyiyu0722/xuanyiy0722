@@ -101,18 +101,27 @@
   const progress = document.querySelector('.kimono-progress i');
   const controls = document.querySelector('.kimono-controls');
   const motion = () => matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth';
+  let scrollFrame = 0;
   const update = () => {
+    scrollFrame = 0;
     const max = scroll.scrollWidth - scroll.clientWidth;
-    controls.hidden = max <= 1;
-    scroll.tabIndex = max > 1 ? 0 : -1;
-    previous.disabled = scroll.scrollLeft <= 1;
-    next.disabled = scroll.scrollLeft >= max - 1;
-    progress.style.width = `${max > 0 ? (scroll.scrollLeft / max) * 100 : 100}%`;
+    const position = scroll.scrollLeft;
+    const hidden = max <= 1;
+    const tabIndex = hidden ? -1 : 0;
+    const atStart = position <= 1;
+    const atEnd = position >= max - 1;
+    const transform = `scaleX(${max > 0 ? Math.max(0, Math.min(1, position / max)) : 1})`;
+    if (controls.hidden !== hidden) controls.hidden = hidden;
+    if (scroll.tabIndex !== tabIndex) scroll.tabIndex = tabIndex;
+    if (previous.disabled !== atStart) previous.disabled = atStart;
+    if (next.disabled !== atEnd) next.disabled = atEnd;
+    if (progress.style.transform !== transform) progress.style.transform = transform;
   };
+  const schedule = () => { if (!scrollFrame) scrollFrame = requestAnimationFrame(update); };
   const move = direction => scroll.scrollBy({left:direction * (matchMedia('(max-width:640px)').matches ? 330 : 320),behavior:motion()});
   previous.addEventListener('click', () => move(-1));
   next.addEventListener('click', () => move(1));
-  scroll.addEventListener('scroll', update, {passive:true});
+  scroll.addEventListener('scroll', schedule, {passive:true});
   scroll.addEventListener('keydown', event => {
     if (event.target !== scroll) return;
     if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
@@ -121,6 +130,8 @@
       event.preventDefault();scroll.scrollTo({left:event.key==='Home'?0:scroll.scrollWidth,behavior:motion()});
     }
   });
-  new ResizeObserver(update).observe(scroll);
+  new ResizeObserver(schedule).observe(scroll);
+  window.addEventListener('pagehide', () => { cancelAnimationFrame(scrollFrame); scrollFrame = 0; });
+  window.addEventListener('pageshow', schedule);
   update();
 })();

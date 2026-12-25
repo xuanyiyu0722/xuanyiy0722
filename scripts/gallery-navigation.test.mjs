@@ -18,7 +18,7 @@ function emitter(extra = {}) {
 function gallery() {
   const frames = new Map(), timers = new Map(), calls = [];
   let serial = 0;
-  const track = emitter({ clientHeight:116, setAttribute() {}, getBoundingClientRect:() => ({ top:400, height:116 }) });
+  const track = emitter({ clientHeight:116, setAttribute() {}, focus() {}, setPointerCapture() {}, getBoundingClientRect:() => ({ top:400, height:116 }) });
   const thumb = { clientHeight:22, style:{} };
   const guide = { querySelector:selector => selector.includes('thumb') ? thumb : track };
   const previous = emitter(), next = emitter(), status = {};
@@ -32,7 +32,7 @@ function gallery() {
     querySelector:selector => ({ '.gallery-scroll-guide':guide, '[data-gallery-previous]':previous, '[data-gallery-next]':next, '.gallery-keyboard-status':status })[selector],
     querySelectorAll:() => stages
   });
-  const window = emitter({ PortfolioGalleryScroll:{ to:top => calls.push(top) } });
+  const window = emitter({ PortfolioGalleryScroll:{ to(top,{immediate}={}) { calls.push(top); if(immediate)context.scrollY=top; } } });
   const context = vm.createContext({ document,window,innerWidth:1440,innerHeight:900,scrollY:0,
     requestAnimationFrame:fn => { frames.set(++serial,fn); return serial; },
     cancelAnimationFrame:id => frames.delete(id),
@@ -46,7 +46,8 @@ function gallery() {
     window.fire('keydown',event);
     return event;
   };
-  return { key,calls,previous,next,status,window,
+  return { key,calls,previous,next,status,window,track,frames,
+    flush() { const pending=[...frames.values()]; frames.clear(); pending.forEach(callback=>callback()); },
     settle(top) {
       context.scrollY = top;
       window.fire('scroll');
@@ -70,6 +71,22 @@ test('gallery arrows move by one project, keep rapid taps, and clamp at both end
   g.key('ArrowUp');
   assert.equal(g.calls.at(-1),0);
   g.settle(0);
+});
+
+test('dragging the gallery guide batches pointer bursts and keeps the release position', () => {
+  const g=gallery();
+  g.track.fire('pointerdown',{button:0,pointerId:1,clientY:400,preventDefault(){}});
+  for(let clientY=401;clientY<=500;clientY++)g.track.fire('pointermove',{clientY});
+  assert.equal(g.calls.length,1,'Pointer moves wait for the next paint');
+  assert(g.frames.size<=2,'At most one drag paint and one guide update are queued');
+  g.flush();
+  assert(Math.abs(g.calls.at(-1)-2700*100/116)<.001);
+  g.track.fire('pointermove',{clientY:480});
+  g.track.fire('pointerup',{type:'pointerup',clientY:516});
+  assert.equal(g.calls.at(-1),2700);
+  const count=g.calls.length;
+  g.flush();
+  assert.equal(g.calls.length,count,'No stale drag paint runs after release');
 });
 
 test('reversing a key cancels an in-flight move even before scrolling has started', () => {

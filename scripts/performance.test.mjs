@@ -123,6 +123,62 @@ test('home typography caches ink metrics and never measures layout after its wri
 });
 
 // Immutable caching is safe only while content and filenames agree.
+test('research counters share one frame and settle at their original formatted values', () => {
+  const script = source('illustrated-motion.js');
+  const fragment = script.slice(script.indexOf('    const tickCounters = now => {'), script.indexOf('    try {\n      observer = new IntersectionObserver(entries => {'));
+  const frames = new Map();
+  let serial = 0;
+  const counters = Array.from({length:30}, (_, index) => ({
+    wrapper:{dataset:{}}, value:{textContent:''}, original:`${index + 1}%`,
+    parts:[{value:index + 1,format:new Intl.NumberFormat('en-US')},'%']
+  }));
+  const context = vm.createContext({
+    counters, document:{hidden:false}, performance:{now:() => 0},
+    requestAnimationFrame:callback => { frames.set(++serial, callback); return serial; }
+  });
+  vm.runInContext('const activeCounters = new Map(); let counterFrame = 0, suspended = false;\n' + fragment, context);
+  vm.runInContext('counters.forEach((counter,index) => start(counter, Math.min(index,2) * 80));', context);
+  assert.equal(frames.size,1,'Thirty counters use one animation callback');
+  const paint = time => { const pending=[...frames.values()]; frames.clear(); pending.forEach(callback=>callback(time)); };
+  paint(400);
+  assert.equal(frames.size,1);
+  assert(counters.every(counter=>counter.wrapper.dataset.countState==='running'));
+  paint(2000);
+  assert.equal(frames.size,0,'Completed counters leave no idle callback');
+  assert(counters.every(counter=>counter.value.textContent===counter.original && counter.wrapper.dataset.countState==='done'));
+});
+
+test('SVG artwork and video posters load on approach and printing resolves remaining posters', () => {
+  const images = [{dataset:{src:'art.webp'},setAttribute(key,value){this[key]=value;},removeAttribute(){delete this.dataset.src;}}];
+  const video = {dataset:{poster:'poster.webp'},matches:selector=>selector==='video[data-poster]',querySelectorAll:()=>[],removeAttribute(){delete this.dataset.poster;}};
+  const root = {querySelectorAll:selector=>selector==='image[data-src]'?images:[]};
+  images[0].ownerSVGElement=root;
+  let intersect;
+  const observed=[];
+  const document={querySelectorAll:selector=>selector==='image[data-src]'?images:video.dataset.poster?[video]:[]};
+  const window=emitter();
+  const Observer=class {
+    constructor(callback){intersect=callback;}
+    observe(node){observed.push(node);}
+    unobserve(){}
+    disconnect(){}
+  };
+  window.IntersectionObserver=Observer;
+  vm.runInNewContext(source('projects/project-artwork.js'), {
+    document,window,IntersectionObserver:Observer
+  });
+  assert.equal(images[0].href,undefined);
+  assert.equal(video.poster,undefined);
+  assert.equal(observed.length,2);
+  intersect([{target:root,isIntersecting:true},{target:video,isIntersecting:true}]);
+  assert.equal(images[0].href,'art.webp');
+  assert.equal(video.poster,'poster.webp');
+  assert.equal(video.dataset.poster,undefined);
+  video.dataset.poster='print.webp';
+  window.fire('beforeprint');
+  assert.equal(video.poster,'print.webp');
+});
+
 test('optimized assets retain their content hashes for immutable caching', () => {
   const manifest = JSON.parse(source('scripts/performance-assets.json'));
   for (const record of [...manifest.media,...manifest.fonts,...manifest.teachers,...manifest.everpawSuppliedFonts]) {

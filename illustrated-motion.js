@@ -141,7 +141,8 @@
     ].join(',');
     const researchSections = '#market, #background, #questionnaire, #bjd-market-data';
     const counters = [];
-    const frames = new Set();
+    const activeCounters = new Map();
+    let counterFrame = 0, suspended = false;
     const numberPattern = /\d[\d,]*(?:\.\d+)?/g;
 
     function enhance(parent) {
@@ -186,8 +187,9 @@
 
     let observer;
     const showFinal = () => {
-      frames.forEach(cancelAnimationFrame);
-      frames.clear();
+      cancelAnimationFrame(counterFrame);
+      counterFrame = 0;
+      activeCounters.clear();
       observer?.disconnect();
       counters.forEach(counter => {
         counter.value.textContent = counter.original;
@@ -195,22 +197,29 @@
       });
     };
     if (reduce.matches || !('IntersectionObserver' in window)) { showFinal(); return; }
-    function start(counter, delay) {
-      counter.wrapper.dataset.countState = 'running';
-      const started = performance.now() + delay;
-      let frame;
-      const tick = now => {
-        frames.delete(frame);
+    const tickCounters = now => {
+      counterFrame = 0;
+      if (document.hidden || suspended) return;
+      for (const [counter, started] of activeCounters) {
         const progress = Math.max(0, Math.min(1, (now - started) / 1650));
         const eased = 1 - Math.pow(1 - progress, 3);
         const text = progress === 1 ? counter.original : counter.parts.map(part =>
           typeof part === 'string' ? part : part.format.format(part.value * eased)).join('');
         if (counter.value.textContent !== text) counter.value.textContent = text;
-        if (progress < 1) { frame = requestAnimationFrame(tick); frames.add(frame); }
-        else counter.wrapper.dataset.countState = 'done';
-      };
-      frame = requestAnimationFrame(tick);
-      frames.add(frame);
+        if (progress === 1) {
+          counter.wrapper.dataset.countState = 'done';
+          activeCounters.delete(counter);
+        }
+      }
+      if (activeCounters.size) counterFrame = requestAnimationFrame(tickCounters);
+    };
+    const scheduleCounters = () => {
+      if (!counterFrame && activeCounters.size && !document.hidden && !suspended) counterFrame = requestAnimationFrame(tickCounters);
+    };
+    function start(counter, delay) {
+      counter.wrapper.dataset.countState = 'running';
+      activeCounters.set(counter, performance.now() + delay);
+      scheduleCounters();
     }
     try {
       observer = new IntersectionObserver(entries => {
@@ -225,8 +234,16 @@
       counters.forEach(counter => observer.observe(counter.wrapper));
     } catch { showFinal(); }
     reduce.addEventListener('change', event => { if (event.matches) showFinal(); });
-
-
+    const suspendCounters = () => {
+      cancelAnimationFrame(counterFrame);
+      counterFrame = 0;
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) suspendCounters(); else scheduleCounters();
+    });
+    window.addEventListener('pagehide', () => { suspended = true; suspendCounters(); });
+    window.addEventListener('pageshow', () => { suspended = false; scheduleCounters(); });
+    window.addEventListener('beforeprint', showFinal);
   }
 
   navigationEggs();

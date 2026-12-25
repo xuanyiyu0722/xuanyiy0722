@@ -8,6 +8,12 @@
       image.setAttribute('href', image.dataset.src);
       image.removeAttribute('data-src');
     }
+    const posters = [...root.querySelectorAll('video[data-poster]')];
+    if (root.matches?.('video[data-poster]')) posters.push(root);
+    for (const video of posters) {
+      video.poster = video.dataset.poster;
+      video.removeAttribute('data-poster');
+    }
   }
 
   window.PortfolioArtwork = { load };
@@ -30,6 +36,7 @@
     if (svg) illustrations.add(svg);
   }
   illustrations.forEach(svg => observer.observe(svg));
+  document.querySelectorAll('video[data-poster]').forEach(video => observer.observe(video));
   window.addEventListener('beforeprint', () => {
     observer.disconnect();
     load(document);

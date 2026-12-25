@@ -11,7 +11,9 @@ function emitter(extra={}) {
   });
 }
 function wall({reduced=false,photoCount=9,height=600,cardHeight=140,arriving=false}={}) {
-  const nodes=[],animations=[],observers=[];
+  const nodes=[],animations=[],observers=[],frames=new Map();
+  let frameId=0;
+  const flush=()=>{const pending=[...frames.values()];frames.clear();pending.forEach(callback=>callback(100));};
   const node=(tag='div')=>{
     const classes=new Set(),attributes=new Map();
     const result=emitter({tag,children:[],style:{removeProperty(key){delete this[key];}},
@@ -42,9 +44,11 @@ function wall({reduced=false,photoCount=9,height=600,cardHeight=140,arriving=fal
   const document=emitter({documentElement:root,hidden:false,createElement:node,querySelector:selector=>selector==='.about-mosaic'?mosaic:caption});
   const window=emitter(),media=emitter({matches:reduced});
   vm.runInNewContext(fs.readFileSync(new URL('../about-photo-wall.js',import.meta.url),'utf8'),{document,window,matchMedia:()=>media,Element:class{animate(){}},
+    requestAnimationFrame:callback=>{frames.set(++frameId,callback);return frameId;},
+    cancelAnimationFrame:id=>frames.delete(id),
     MutationObserver:class{constructor(callback){observers.push(callback);}observe(){}disconnect(){}}
   });
-  return {nodes,animations,document,window,media,root,observers,stage:nodes.find(item=>item.className==='about-photo-wall'),tracks:nodes.filter(item=>item.className==='about-photo-track')};
+  return {nodes,animations,document,window,media,root,observers,frames,flush,stage:nodes.find(item=>item.className==='about-photo-wall'),tracks:nodes.filter(item=>item.className==='about-photo-track')};
 }
 
 function assertOpeningCentered(f) {
@@ -103,8 +107,37 @@ test('dragging scrubs the wall without opening photos, then resumes the drift',(
   f.stage.fire('pointerdown',{button:0,pointerType:'mouse',pointerId:1,clientY:100,preventDefault(){}});
   assert(f.animations.every(animation=>animation.state==='paused'));
   f.stage.fire('pointermove',{pointerId:1,clientY:150});
+  f.flush();
   assert(f.animations.every((animation,index)=>animation.currentTime!==before[index]));
   f.stage.fire('pointerup',{pointerId:1});
+  assert(f.animations.every(animation=>animation.state==='running'));
+});
+
+test('photo-wall pointer bursts share one paint and release retains the final position',()=>{
+  const f=wall(),before=f.animations.map(animation=>animation.currentTime);
+  f.stage.fire('pointerdown',{button:0,pointerType:'mouse',pointerId:1,clientY:100,preventDefault(){}});
+  for(let position=101;position<=400;position++)f.stage.fire('pointermove',{pointerId:1,clientY:position});
+  assert.equal(f.frames.size,1);
+  assert.deepEqual(f.animations.map(animation=>animation.currentTime),before);
+  f.stage.fire('pointerup',{type:'pointerup',pointerId:1,clientY:450});
+  assert.equal(f.frames.size,0);
+  assert(f.animations.every((animation,index)=>animation.currentTime!==before[index]));
+  const after=f.animations.map(animation=>animation.currentTime);
+  f.flush();
+  assert.deepEqual(f.animations.map(animation=>animation.currentTime),after);
+});
+
+test('stable photo-wall sizes reuse existing animations and cancel pending work when hidden',()=>{
+  const f=wall();
+  for(let index=0;index<100;index++)f.window.fire('resize');
+  assert.equal(f.frames.size,1);
+  f.flush();
+  assert.equal(f.animations.length,3);
+  f.window.fire('resize');
+  f.document.hidden=true;f.document.fire('visibilitychange');
+  assert.equal(f.frames.size,0);
+  f.document.hidden=false;f.document.fire('visibilitychange');f.flush();
+  assert.equal(f.animations.length,3);
   assert(f.animations.every(animation=>animation.state==='running'));
 });
 

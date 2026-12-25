@@ -1,14 +1,14 @@
 /* Isolated font aliases keep imported app screens, charts and existing design tokens unchanged.
    Only explicitly annotated case-study text is styled below. */
-@font-face{font-family:"Case Geist";font-style:normal;font-weight:100 900;font-display:swap;src:url("../assets/fonts/case/Geist-100-900.woff2") format("woff2");}
-@font-face{font-family:"Case Gemunu Libre";font-style:normal;font-weight:200 800;font-display:swap;src:url("../assets/fonts/case/GemunuLibre-200-800.woff2") format("woff2");}
-@font-face{font-family:"Case Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("../assets/fonts/case/Inter-100-900.woff2") format("woff2");}
-@font-face{font-family:"Case Kodchasan";font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/case/Kodchasan-400.woff2") format("woff2");}
-@font-face{font-family:"Case Kodchasan";font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/case/Kodchasan-700.woff2") format("woff2");}
-@font-face{font-family:"Case Poppins";font-style:normal;font-weight:400;font-display:swap;src:url("../assets/fonts/case/Poppins-400.woff2") format("woff2");}
-@font-face{font-family:"Case Poppins";font-style:normal;font-weight:500;font-display:swap;src:url("../assets/fonts/case/Poppins-500.woff2") format("woff2");}
-@font-face{font-family:"Case Poppins";font-style:normal;font-weight:600;font-display:swap;src:url("../assets/fonts/case/Poppins-600.woff2") format("woff2");}
-@font-face{font-family:"Case Poppins";font-style:normal;font-weight:700;font-display:swap;src:url("../assets/fonts/case/Poppins-700.woff2") format("woff2");}
+@font-face{font-family:"Case Geist";font-style:normal;font-weight:100 900;font-display:swap;src:url("../assets/optimized/Geist-100-900.9b6f5ff45b27.woff2") format("woff2");}
+@font-face{font-family:"Case Gemunu Libre";font-style:normal;font-weight:200 800;font-display:swap;src:url("../assets/optimized/GemunuLibre-200-800.f05b9e60a369.woff2") format("woff2");}
+@font-face{font-family:"Case Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("../assets/optimized/Inter-100-900.c940764593d0.woff2") format("woff2");}
+@font-face{font-family:"Case Kodchasan";font-style:normal;font-weight:400;font-display:swap;src:url("../assets/optimized/Kodchasan-400.26f28972fa6f.woff2") format("woff2");}
+@font-face{font-family:"Case Kodchasan";font-style:normal;font-weight:700;font-display:swap;src:url("../assets/optimized/Kodchasan-700.8848face9f21.woff2") format("woff2");}
+@font-face{font-family:"Case Poppins";font-style:normal;font-weight:400;font-display:swap;src:url("../assets/optimized/Poppins-400.3dc5d0c52428.woff2") format("woff2");}
+@font-face{font-family:"Case Poppins";font-style:normal;font-weight:500;font-display:swap;src:url("../assets/optimized/Poppins-500.289e0afc8be7.woff2") format("woff2");}
+@font-face{font-family:"Case Poppins";font-style:normal;font-weight:600;font-display:swap;src:url("../assets/optimized/Poppins-600.872e86291859.woff2") format("woff2");}
+@font-face{font-family:"Case Poppins";font-style:normal;font-weight:700;font-display:swap;src:url("../assets/optimized/Poppins-700.197a3cbd7290.woff2") format("woff2");}
 @font-face{font-family:"Case Euclid Circular A";font-style:normal;font-weight:400;font-display:swap;src:url("../assets/optimized/EuclidCircularA-Regular.8d659ca2aacf.woff2") format("woff2");}
 @font-face{font-family:"Case Euclid Circular A";font-style:normal;font-weight:500;font-display:swap;src:url("../assets/optimized/EuclidCircularA-Medium.a4e622ab1fcd.woff2") format("woff2");}
 @font-face{font-family:"Case Euclid Circular A";font-style:normal;font-weight:700;font-display:swap;src:url("../assets/optimized/EuclidCircularA-Bold.1a2ff7e55435.woff2") format("woff2");}
